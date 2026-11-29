@@ -2,6 +2,7 @@ import { useState, type FormEvent } from "react";
 import { CheckCircle2, MessageCircle, Send } from "lucide-react";
 import { z } from "zod";
 import { whatsappLink } from "@/config/site";
+import { supabase } from "@/lib/supabase";
 
 export const LEVELS = [
   "Iniciante (Zero)",
@@ -55,7 +56,7 @@ export const preEnrollmentSchema = z.object({
 });
 
 type LeadFormProps = {
-  table: string;
+  table: "trial_lessons" | "pre_enrollments";
   fields: Field[];
   schema: z.ZodTypeAny;
   submitLabel: string;
@@ -75,8 +76,11 @@ export function LeadForm({
 }: LeadFormProps) {
   const [values, setValues] = useState<Record<string, string>>({});
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [consent, setConsent] = useState(false);
+  const [consentError, setConsentError] = useState("");
   const [submitted, setSubmitted] = useState(false);
   const [waUrl, setWaUrl] = useState("");
+  const [saving, setSaving] = useState(false);
 
   function updateField(name: string, value: string) {
     setValues((prev) => ({ ...prev, [name]: value }));
@@ -89,22 +93,47 @@ export function LeadForm({
     }
   }
 
-  function handleSubmit(e: FormEvent) {
+  async function handleSubmit(e: FormEvent) {
     e.preventDefault();
+
     const parsed = schema.safeParse(values);
+    let hasError = false;
 
     if (!parsed.success) {
       const nextErrors: Record<string, string> = {};
       for (const issue of parsed.error.issues) {
         const key = String(issue.path[0] ?? "");
-        if (key && !nextErrors[key]) {
-          nextErrors[key] = issue.message;
-        }
+        if (key && !nextErrors[key]) nextErrors[key] = issue.message;
       }
       setErrors(nextErrors);
-      return;
+      hasError = true;
     }
 
+    if (!consent) {
+      setConsentError("Você precisa aceitar a Política de Privacidade para continuar.");
+      hasError = true;
+    } else {
+      setConsentError("");
+    }
+
+    if (hasError) return;
+
+    setSaving(true);
+
+    // Salva no Supabase (sem bloquear o WhatsApp se falhar)
+    try {
+      const { error } = await supabase.from(table).insert({
+        ...parsed.data,
+        consent_lgpd: true,
+      });
+      if (error) console.error("[Supabase] Erro ao salvar:", error.message);
+    } catch (err) {
+      console.error("[Supabase] Erro inesperado:", err);
+    } finally {
+      setSaving(false);
+    }
+
+    // Monta e abre o WhatsApp
     const lines = fields
       .map((field) => {
         const val = (values[field.name] ?? "").trim();
@@ -114,7 +143,6 @@ export function LeadForm({
 
     const fullMessage = `${whatsappMsg}\n\n${lines.join("\n")}`;
     const generatedUrl = whatsappLink(fullMessage);
-
     setWaUrl(generatedUrl);
     setSubmitted(true);
     window.open(generatedUrl, "_blank", "noopener,noreferrer");
@@ -123,16 +151,15 @@ export function LeadForm({
   function resetForm() {
     setValues({});
     setErrors({});
+    setConsent(false);
+    setConsentError("");
     setSubmitted(false);
     setWaUrl("");
   }
 
   if (submitted) {
     return (
-      <div
-        data-form={table}
-        className="rounded-[2rem] border bg-card p-8 text-center shadow-soft sm:p-10"
-      >
+      <div data-form={table} className="rounded-[2rem] border bg-card p-8 text-center shadow-soft sm:p-10">
         <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-whatsapp/15 text-whatsapp">
           <CheckCircle2 className="h-9 w-9" />
         </div>
@@ -226,15 +253,44 @@ export function LeadForm({
         })}
       </div>
 
+      {/* Consentimento LGPD */}
+      <div className="mt-6 rounded-2xl border bg-muted/40 p-4">
+        <label className="flex cursor-pointer items-start gap-3">
+          <input
+            type="checkbox"
+            checked={consent}
+            onChange={(e) => {
+              setConsent(e.target.checked);
+              if (e.target.checked) setConsentError("");
+            }}
+            className="mt-0.5 h-4 w-4 shrink-0 accent-ring"
+          />
+          <span className="text-sm text-foreground/80">
+            Li e concordo com a{" "}
+            <a href="/politica-de-privacidade" target="_blank" className="font-semibold underline hover:text-ring">
+              Política de Privacidade
+            </a>{" "}
+            e os{" "}
+            <a href="/termos-de-uso" target="_blank" className="font-semibold underline hover:text-ring">
+              Termos de Uso
+            </a>
+            . Autorizo o uso dos meus dados para contato sobre aulas de inglês.{" "}
+            <span className="text-ring">*</span>
+          </span>
+        </label>
+        {consentError && <p className="mt-2 text-xs font-medium text-red-600">{consentError}</p>}
+      </div>
+
       <button
         type="submit"
-        className="mt-7 inline-flex w-full items-center justify-center gap-2 rounded-full bg-navy px-7 py-4 font-semibold text-primary-foreground shadow-soft transition hover:-translate-y-0.5 hover:shadow-lift"
+        disabled={saving}
+        className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-full bg-navy px-7 py-4 font-semibold text-primary-foreground shadow-soft transition hover:-translate-y-0.5 hover:shadow-lift disabled:opacity-60"
       >
         <Send className="h-4 w-4" />
-        {submitLabel}
+        {saving ? "Enviando..." : submitLabel}
       </button>
       <p className="mt-3 text-center text-xs text-muted-foreground">
-        Ao enviar, seus dados serão formatados para confirmação rápida via WhatsApp.
+        Seus dados são protegidos pela LGPD e usados exclusivamente para contato sobre as aulas.
       </p>
     </form>
   );

@@ -50,3 +50,26 @@
     );
   border: 2px dashed rgba(157, 116, 199, 0.35);
 }
+
+/* Estilo das páginas legais */
+.prose-custom h2 {
+  @apply font-display text-2xl font-semibold mt-10 mb-3;
+}
+.prose-custom p {
+  @apply leading-relaxed mb-3;
+}
+.prose-custom ul {
+  @apply list-disc pl-6 space-y-1 mb-3;
+}
+.prose-custom a {
+  @apply text-ring underline hover:opacity-80 transition;
+}
+.prose-custom table {
+  @apply w-full text-sm border-collapse mb-4;
+}
+.prose-custom th, .prose-custom td {
+  @apply border border-border px-3 py-2 text-left;
+}
+.prose-custom th {
+  @apply bg-muted font-semibold;
+}

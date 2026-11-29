@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
 import { motion, useReducedMotion, useScroll, useSpring, useTransform } from "framer-motion";
 import {
   ArrowRight,
@@ -47,8 +48,17 @@ export function HomePage() {
         <PreEnrollment />
         <Contact />
       </main>
-      <footer className="border-t py-8 text-center text-sm text-muted-foreground">
-        © {new Date().getFullYear()} {site.teacherName} · English Lessons
+      <footer className="border-t py-10 text-center text-sm text-muted-foreground">
+        <p>© {new Date().getFullYear()} {site.teacherName} · English Lessons</p>
+        <p className="mt-2 flex flex-wrap justify-center gap-x-4 gap-y-1">
+          <Link to="/politica-de-privacidade" className="hover:text-foreground hover:underline transition">
+            Política de Privacidade
+          </Link>
+          <span aria-hidden="true">·</span>
+          <Link to="/termos-de-uso" className="hover:text-foreground hover:underline transition">
+            Termos de Uso
+          </Link>
+        </p>
       </footer>
       <WhatsAppFloat />
     </div>
