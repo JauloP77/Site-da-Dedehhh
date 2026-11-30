@@ -8,7 +8,7 @@
     --foreground: 332 34% 22%;
     --card: 0 0% 100%;
     --card-foreground: 332 34% 22%;
-    --primary: 335 44% 55%;
+    --primary: 335 48% 46%; /* #AE3D6C (antes #BF5A84) */
     --primary-foreground: 345 100% 99%;
     --secondary: 338 80% 94%;
     --secondary-foreground: 332 34% 22%;
@@ -17,7 +17,9 @@
     --accent: 334 82% 91%;
     --accent-foreground: 332 34% 22%;
     --border: 334 52% 89%;
-    --ring: 272 52% 60%;
+    --ring: 272 46% 48%; /* #7E42B3 (antes #9D64CE) */
+    /* Botões principais ao passar o mouse (um pouco mais escuro que --primary): #97355E */
+    --primary-hover: 335 48% 40%;
   }
 
   h1,
@@ -29,6 +31,47 @@
 
   body {
     @apply font-sans;
+  }
+
+  /* Foco visível para quem navega com o teclado (links, botões, caixa de aceite).
+     Os campos do formulário continuam com o foco próprio deles (borda + anel). */
+  :focus-visible {
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: 3px;
+  }
+
+  /* Toque no celular: destaque rosa suave em vez do cinza padrão do navegador */
+  a,
+  button {
+    -webkit-tap-highlight-color: hsl(var(--primary) / 0.18);
+  }
+}
+
+/* Botões padronizados (disponíveis para as próximas etapas).
+   Uso: className="btn btn-primary"  |  "btn btn-outline"  |  "btn btn-primary btn-sm" */
+@layer components {
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-7 py-4 text-base font-semibold transition duration-200 disabled:pointer-events-none disabled:opacity-60;
+  }
+  .btn-sm {
+    @apply px-5 py-2.5 text-sm;
+  }
+  .btn-lg {
+    @apply px-8 py-4;
+  }
+  .btn-primary {
+    @apply bg-primary text-primary-foreground shadow-soft hover:-translate-y-0.5 hover:bg-primary-hover hover:shadow-lift;
+  }
+  .btn-outline {
+    @apply border-2 border-primary text-foreground hover:-translate-y-0.5 hover:bg-primary hover:text-primary-foreground;
+  }
+}
+
+/* Resposta ao toque: botões e links arredondados "afundam" levemente ao serem pressionados */
+@media (prefers-reduced-motion: no-preference) {
+  a[class*="rounded-full"]:active,
+  button[class*="rounded-full"]:active:not(:disabled) {
+    scale: 0.97;
   }
 }
 

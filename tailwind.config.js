@@ -1,3 +1,4 @@
+
 /** @type {import('tailwindcss').Config} */
 export default {
   content: ["./index.html", "./src/**/*.{js,ts,jsx,tsx}"],
@@ -22,7 +23,8 @@ export default {
         "accent-foreground": "hsl(var(--accent-foreground))",
         border: "hsl(var(--border))",
         ring: "hsl(var(--ring))",
-        navy: "#C2648C",
+        navy: "hsl(var(--primary))",
+        "primary-hover": "hsl(var(--primary-hover))",
         sun: "#DFC5FE",
         cream: "#FDF0F6",
         sky: "#C5A3EE",
