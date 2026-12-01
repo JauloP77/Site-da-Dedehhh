@@ -48,14 +48,14 @@ export function HomePage() {
         <PreEnrollment />
         <Contact />
       </main>
-      <footer className="border-t py-10 text-center text-sm text-muted-foreground">
+      <footer className="border-t pb-24 pt-10 text-center text-sm text-muted-foreground sm:py-10">
         <p>© {new Date().getFullYear()} {site.teacherName} · English Lessons</p>
         <p className="mt-2 flex flex-wrap justify-center gap-x-4 gap-y-1">
-          <Link to="/politica-de-privacidade" className="hover:text-foreground hover:underline transition">
+          <Link to="/politica-de-privacidade" className="hover:text-foreground hover:underline transition max-sm:py-2">
             Política de Privacidade
           </Link>
           <span aria-hidden="true">·</span>
-          <Link to="/termos-de-uso" className="hover:text-foreground hover:underline transition">
+          <Link to="/termos-de-uso" className="hover:text-foreground hover:underline transition max-sm:py-2">
             Termos de Uso
           </Link>
         </p>
@@ -141,9 +141,15 @@ function Navbar() {
   );
 }
 
-function PhotoSlot({ className = "" }: { className?: string }) {
+function PhotoSlot({ className = "", lazy = false }: { className?: string; lazy?: boolean }) {
   return site.photoUrl ? (
-    <img src={site.photoUrl} alt={`Foto de ${site.teacherName}`} className={`h-full w-full object-cover ${className}`} />
+    <img
+      src={site.photoUrl}
+      alt={`Foto de ${site.teacherName}`}
+      className={`h-full w-full object-cover ${className}`}
+      loading={lazy ? "lazy" : undefined}
+      decoding={lazy ? "async" : undefined}
+    />
   ) : (
     <div
       className={`placeholder-slot flex h-full w-full flex-col items-center justify-center gap-3 text-muted-foreground ${className}`}
@@ -161,14 +167,14 @@ function Hero() {
   const y = useTransform(scrollYProgress, [0, 1], [0, reduce ? 0 : 120]);
   const yDeco = useTransform(scrollYProgress, [0, 1], [0, reduce ? 0 : -160]);
   return (
-    <section id="inicio" ref={ref} className="bg-hero relative min-h-screen pb-20 pt-32 sm:pt-40">
+    <section id="inicio" ref={ref} className="bg-hero relative min-h-screen pb-16 pt-28 sm:pb-20 sm:pt-40">
       <motion.div
         style={{ y: yDeco }}
         className="pointer-events-none absolute right-[8%] top-28 hidden font-display text-[9rem] italic leading-none text-sky/40 lg:block"
       >
         Aa
       </motion.div>
-      <div className="mx-auto grid max-w-7xl items-center gap-14 px-5 sm:px-8 lg:grid-cols-[1.1fr_0.9fr]">
+      <div className="mx-auto grid max-w-7xl items-center gap-12 px-5 sm:gap-14 sm:px-8 lg:grid-cols-[1.1fr_0.9fr]">
         <div>
           <Reveal>
             <span className="inline-flex items-center gap-2 rounded-full border bg-card/70 px-4 py-1.5 text-sm font-medium backdrop-blur">
@@ -176,7 +182,7 @@ function Hero() {
             </span>
           </Reveal>
           <Reveal delay={0.1}>
-            <h1 className="mt-6 text-5xl font-semibold leading-[1.02] sm:text-6xl lg:text-7xl">
+            <h1 className="mt-6 text-5xl font-semibold leading-[1.08] sm:text-6xl sm:leading-[1.02] lg:text-7xl">
               Your English <em className="font-normal text-ring">journey</em> starts here!
             </h1>
           </Reveal>
@@ -189,30 +195,30 @@ function Hero() {
             <div className="mt-10 flex flex-col gap-3 sm:flex-row">
               <a
                 href="#experimental"
-                className="group inline-flex items-center justify-center gap-2 rounded-full bg-navy px-7 py-4 font-semibold text-primary-foreground shadow-soft transition hover:-translate-y-1 hover:shadow-lift"
+                className="group inline-flex items-center justify-center gap-2 rounded-full bg-navy px-5 py-4 font-semibold text-primary-foreground shadow-soft transition hover:-translate-y-1 hover:shadow-lift max-sm:text-center sm:px-7"
               >
                 Agende sua aula experimental{" "}
                 <ArrowRight className="h-5 w-5 transition group-hover:translate-x-1" />
               </a>
               <a
                 href="#pre-matricula"
-                className="inline-flex items-center justify-center rounded-full border-2 border-primary px-7 py-4 font-semibold transition hover:-translate-y-1 hover:bg-primary hover:text-primary-foreground"
+                className="inline-flex items-center justify-center rounded-full border-2 border-primary px-5 py-4 font-semibold transition hover:-translate-y-1 hover:bg-primary hover:text-primary-foreground max-sm:text-center sm:px-7"
               >
                 Quero fazer minha pré-matrícula
               </a>
             </div>
           </Reveal>
         </div>
-        <Reveal dir="right" delay={0.2} className="relative mx-auto w-full max-w-md">
+        <Reveal dir="right" delay={0.2} className="relative mx-auto w-full max-w-[17rem] sm:max-w-sm lg:max-w-md">
           <motion.div style={{ y }} className="relative">
-            <div className="absolute -inset-4 -z-10 rotate-3 rounded-[2.5rem] bg-accent" />
+            <div className="absolute -inset-2 -z-10 rotate-3 rounded-[2.5rem] bg-accent sm:-inset-4" />
             <div className="aspect-[4/5] overflow-hidden rounded-[2rem] shadow-lift">
               <PhotoSlot />
             </div>
             <motion.div
               animate={reduce ? {} : { y: [0, -10, 0] }}
               transition={{ repeat: Infinity, duration: 5 }}
-              className="absolute -bottom-6 -left-6 rounded-2xl border bg-card px-5 py-4 shadow-soft"
+              className="absolute -bottom-6 -left-3 rounded-2xl border bg-card px-5 py-4 shadow-soft sm:-left-6"
             >
               <p className="font-display text-lg italic">"Let's talk!"</p>
               <p className="text-xs text-muted-foreground">{site.teacherName}</p>
@@ -242,7 +248,7 @@ function SectionHead({
   light?: boolean;
 }) {
   return (
-    <Reveal className="mx-auto mb-14 max-w-2xl text-center">
+    <Reveal className="mx-auto mb-10 max-w-2xl text-center sm:mb-14">
       <span className="text-sm font-bold uppercase tracking-[0.2em] text-ring">
         {kicker}
       </span>
@@ -259,11 +265,11 @@ function About() {
     { icon: Award, label: "Certificações", value: site.about.certifications },
   ];
   return (
-    <section id="sobre" className="py-24 sm:py-32">
-      <div className="mx-auto grid max-w-7xl items-center gap-16 px-5 sm:px-8 lg:grid-cols-2">
-        <Reveal dir="left" className="relative">
+    <section id="sobre" className="py-16 sm:py-24 lg:py-32">
+      <div className="mx-auto grid max-w-7xl items-center gap-10 px-5 sm:px-8 lg:grid-cols-2 lg:gap-16">
+        <Reveal dir="left" className="relative max-lg:mx-auto max-lg:w-full max-lg:max-w-[18rem] sm:max-lg:max-w-sm">
           <div className="aspect-[4/5] overflow-hidden rounded-[2rem] shadow-soft lg:max-w-lg">
-            <PhotoSlot />
+            <PhotoSlot lazy />
           </div>
           <div className="absolute -right-2 bottom-10 hidden rounded-2xl bg-navy p-6 text-primary-foreground shadow-lift sm:block">
             <Heart className="mb-2 h-6 w-6 text-sun" />
@@ -291,7 +297,7 @@ function About() {
               <motion.li
                 key={i.label}
                 variants={staggerChild}
-                className="flex gap-4 rounded-2xl border bg-card p-5 transition hover:-translate-y-1 hover:shadow-soft"
+                className="flex gap-3 rounded-2xl border bg-card p-4 transition hover:-translate-y-1 hover:shadow-soft sm:gap-4 sm:p-5"
               >
                 <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-secondary">
                   <i.icon className="h-5 w-5" />
@@ -303,7 +309,7 @@ function About() {
               </motion.li>
             ))}
           </motion.ul>
-          <Reveal delay={0.2} className="mt-6 rounded-2xl bg-cream p-6">
+          <Reveal delay={0.2} className="mt-6 rounded-2xl bg-cream p-5 sm:p-6">
             <p className="flex items-center gap-2 font-semibold">
               <Lightbulb className="h-5 w-5 text-ring" /> Minha metodologia
             </p>
@@ -325,7 +331,7 @@ function Classes() {
     { icon: Clock, title: "Duração", value: site.classes.duration },
   ];
   return (
-    <section id="aulas" className="relative bg-gradient-to-b from-[#FCE1EC] to-[#F7E8FA] py-24 text-foreground sm:py-32">
+    <section id="aulas" className="relative bg-gradient-to-b from-[#FCE1EC] to-[#F7E8FA] py-16 text-foreground sm:py-24 lg:py-32">
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
         <SectionHead
           kicker="Como funcionam"
@@ -343,7 +349,7 @@ function Classes() {
             <motion.div
               key={c.title}
               variants={staggerChild}
-              className="group rounded-3xl border border-white/80 bg-white/75 p-8 shadow-soft backdrop-blur transition duration-500 hover:-translate-y-2 hover:bg-white/95"
+              className="group rounded-3xl border border-white/80 bg-white/75 p-6 shadow-soft backdrop-blur transition duration-500 hover:-translate-y-2 hover:bg-white/95 sm:p-8"
             >
               <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-sun text-foreground transition duration-500 group-hover:rotate-6 group-hover:scale-110">
                 <c.icon className="h-6 w-6" />
@@ -353,10 +359,10 @@ function Classes() {
             </motion.div>
           ))}
         </motion.div>
-        <Reveal delay={0.2} className="mt-14 text-center">
+        <Reveal delay={0.2} className="mt-10 text-center sm:mt-14">
           <a
             href="#experimental"
-            className="group inline-flex items-center gap-2 rounded-full bg-navy px-7 py-4 font-semibold text-primary-foreground shadow-soft transition hover:-translate-y-1 hover:shadow-lift"
+            className="group inline-flex items-center gap-2 rounded-full bg-navy px-5 py-4 font-semibold text-primary-foreground shadow-soft transition hover:-translate-y-1 hover:shadow-lift sm:px-7"
           >
             Quero experimentar uma aula <ArrowRight className="h-5 w-5 transition group-hover:translate-x-1" />
           </a>
@@ -408,7 +414,7 @@ const preFields: Field[] = [
 
 function Trial() {
   return (
-    <section id="experimental" className="relative py-24 sm:py-32">
+    <section id="experimental" className="relative py-16 sm:py-24 lg:py-32">
       <div className="mx-auto grid max-w-7xl gap-12 px-5 sm:px-8 lg:grid-cols-[0.8fr_1.2fr]">
         <div className="lg:sticky lg:top-32 lg:self-start">
           <Reveal dir="left">
@@ -452,7 +458,7 @@ function Trial() {
 
 function PreEnrollment() {
   return (
-    <section id="pre-matricula" className="bg-cream py-24 sm:py-32">
+    <section id="pre-matricula" className="bg-cream py-16 sm:py-24 lg:py-32">
       <div className="mx-auto max-w-4xl px-5 sm:px-8">
         <SectionHead
           kicker="Pré-matrícula"
@@ -482,9 +488,9 @@ function Contact() {
     { icon: Mail, label: "E-mail", value: site.email, href: `mailto:${site.email}` },
   ];
   return (
-    <section id="contato" className="py-24 sm:py-32">
+    <section id="contato" className="py-16 sm:py-24 lg:py-32">
       <div className="mx-auto max-w-6xl px-5 sm:px-8">
-        <Reveal className="overflow-hidden rounded-[2.5rem] border border-white/80 bg-gradient-to-br from-[#FADCE8] via-[#FCE7F1] to-[#EFE2FA] px-6 py-16 text-center text-foreground shadow-lift sm:px-16">
+        <Reveal className="overflow-hidden rounded-[2.5rem] border border-white/80 bg-gradient-to-br from-[#FADCE8] via-[#FCE7F1] to-[#EFE2FA] px-5 py-12 text-center text-foreground shadow-lift sm:px-10 sm:py-16 lg:px-16">
           <span className="text-sm font-bold uppercase tracking-[0.2em] text-ring">Contato</span>
           <h2 className="mx-auto mt-3 max-w-2xl text-4xl font-semibold sm:text-5xl">
             Ready to start? Vamos conversar!
@@ -497,7 +503,7 @@ function Contact() {
             initial="hidden"
             whileInView="show"
             viewport={{ once: true }}
-            className="mt-12 grid gap-4 sm:grid-cols-3"
+            className="mt-12 grid gap-4 md:grid-cols-3"
           >
             {links.map((l) => (
               <motion.a
@@ -510,7 +516,7 @@ function Contact() {
               >
                 <l.icon className="mx-auto h-7 w-7 text-ring transition group-hover:scale-110" />
                 <p className="mt-3 font-semibold">{l.label}</p>
-                <p className="truncate text-sm text-muted-foreground">{l.value}</p>
+                <p className="text-sm text-muted-foreground max-lg:[overflow-wrap:anywhere] lg:truncate">{l.value}</p>
               </motion.a>
             ))}
           </motion.div>

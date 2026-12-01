@@ -116,3 +116,13 @@
 .prose-custom th {
   @apply bg-muted font-semibold;
 }
+/* Telas pequenas (até 639px): campos dos formulários com 16px.
+   Abaixo disso o Safari do iPhone dá zoom automático ao tocar no campo.
+   Só altera o tamanho do texto digitado; não mexe na lógica dos formulários. */
+@media (max-width: 639px) {
+  form[data-form] input:not([type="checkbox"]):not([type="radio"]),
+  form[data-form] select,
+  form[data-form] textarea {
+    font-size: 16px;
+  }
+}
