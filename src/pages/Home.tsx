@@ -67,26 +67,58 @@ export function HomePage() {
 
 function ScrollProgress() {
   const { scrollYProgress } = useScroll();
-  const scaleX = useSpring(scrollYProgress, { stiffness: 120, damping: 30 });
-  return <motion.div style={{ scaleX }} className="fixed inset-x-0 top-0 z-[60] h-1 origin-left bg-sun" />;
+  const reduceMotion = useReducedMotion();
+  const spring = useSpring(scrollYProgress, { stiffness: 120, damping: 30 });
+  // Com "reduzir movimento" ativo, a barra acompanha a rolagem sem o efeito de mola
+  const scaleX = reduceMotion ? scrollYProgress : spring;
+  return (
+    <motion.div
+      aria-hidden="true"
+      style={{ scaleX }}
+      className="fixed inset-x-0 top-0 z-[60] h-1 origin-left bg-ring"
+    />
+  );
 }
 
 function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
+  const reduceMotion = useReducedMotion();
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     const on = () => setScrolled(window.scrollY > 20);
     on();
     window.addEventListener("scroll", on, { passive: true });
     return () => window.removeEventListener("scroll", on);
   }, []);
+  // Fecha o menu ao ampliar a janela até a largura em que o menu completo aparece (lg = 1024px)
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 1024px)");
+    const onChange = (e: MediaQueryListEvent) => {
+      if (e.matches) setOpen(false);
+    };
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, []);
+  // A tecla Esc fecha o menu e devolve o foco ao botão que o abriu
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setOpen(false);
+        menuButtonRef.current?.focus();
+      }
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [open]);
   return (
     <header
-      className={`fixed inset-x-0 top-0 z-50 transition-all duration-500 ${
+      className={`fixed inset-x-0 top-0 z-50 transition-all duration-500 motion-reduce:transition-none ${
         scrolled ? "border-b bg-background/75 py-3 backdrop-blur-xl" : "py-5"
       }`}
     >
-      <nav className="mx-auto flex max-w-7xl items-center justify-between px-5 sm:px-8">
+      <nav aria-label="Principal" className="mx-auto flex max-w-7xl items-center justify-between px-5 sm:px-8">
         <a href="#inicio" className="flex items-center gap-2 font-display text-xl font-semibold">
           <span className="flex h-9 w-9 items-center justify-center rounded-full bg-navy text-sm text-primary-foreground">
             En
@@ -101,7 +133,7 @@ function Navbar() {
                 className="group relative text-sm font-medium text-foreground/80 transition hover:text-foreground"
               >
                 {n.label}
-                <span className="absolute -bottom-1 left-0 h-0.5 w-0 bg-sun transition-all duration-300 group-hover:w-full" />
+                <span className="absolute -bottom-1 left-0 h-0.5 w-0 bg-ring transition-all duration-300 group-hover:w-full" />
               </a>
             </li>
           ))}
@@ -113,29 +145,41 @@ function Navbar() {
           >
             Aula experimental
           </a>
-          <button onClick={() => setOpen(!open)} className="rounded-full p-2 lg:hidden" aria-label="Abrir menu">
+          <button
+            ref={menuButtonRef}
+            type="button"
+            onClick={() => setOpen(!open)}
+            className="-m-0.5 rounded-full p-2.5 lg:hidden"
+            aria-label={open ? "Fechar menu" : "Abrir menu"}
+            aria-expanded={open}
+            aria-controls={open ? "menu-mobile" : undefined}
+          >
             {open ? <X /> : <Menu />}
           </button>
         </div>
       </nav>
       {open && (
-        <motion.ul
-          initial={{ opacity: 0, y: -10 }}
+        <motion.nav
+          id="menu-mobile"
+          aria-label="Menu mobile"
+          initial={reduceMotion ? false : { opacity: 0, y: -10 }}
           animate={{ opacity: 1, y: 0 }}
-          className="mx-5 mt-3 flex flex-col gap-1 rounded-2xl border bg-card p-3 shadow-soft lg:hidden"
+          className="mx-5 mt-3 max-h-[calc(100vh_-_6.5rem)] overflow-y-auto overscroll-contain rounded-2xl border bg-card p-3 shadow-soft supports-[height:100svh]:max-h-[calc(100svh_-_6.5rem)] sm:mx-8 lg:hidden"
         >
-          {NAV.map((n) => (
-            <li key={n.id}>
-              <a
-                onClick={() => setOpen(false)}
-                href={`#${n.id}`}
-                className="block rounded-xl px-4 py-3 font-medium hover:bg-muted"
-              >
-                {n.label}
-              </a>
-            </li>
-          ))}
-        </motion.ul>
+          <ul className="flex flex-col gap-1">
+            {NAV.map((n) => (
+              <li key={n.id}>
+                <a
+                  onClick={() => setOpen(false)}
+                  href={`#${n.id}`}
+                  className="block rounded-xl px-4 py-3 font-medium hover:bg-muted"
+                >
+                  {n.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </motion.nav>
       )}
     </header>
   );
